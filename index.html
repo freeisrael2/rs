@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Minik Kedime ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+  height: 100vh;
+  background: radial-gradient(circle at center, #1a0015, #050005);
+  overflow: hidden;
+  color: #fff;
+  cursor: pointer;
+}
+
+canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+.center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  text-align: center;
+}
+
+#heart {
+  width: 240px;
+  animation: heartbeat 1.3s infinite;
+  filter: drop-shadow(0 0 35px rgba(255,0,80,0.7));
+}
+
+@keyframes heartbeat {
+  0% { transform: scale(1); }
+  15% { transform: scale(1.15); }
+  30% { transform: scale(0.95); }
+  45% { transform: scale(1.12); }
+  60% { transform: scale(1); }
+}
+
+.text {
+  margin-top: 25px;
+  font-size: 22px;
+  letter-spacing: 1px;
+  opacity: 0;
+  animation: fadeUp 2.5s forwards;
+}
+
+.text:nth-child(2) { animation-delay: 2s; }
+.text:nth-child(3) { animation-delay: 5s; }
+.text:nth-child(4) { animation-delay: 8s; }
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.final {
+  position: absolute;
+  bottom: 7%;
+  width: 100%;
+  text-align: center;
+  font-size: 20px;
+  opacity: 0;
+  transition: opacity 3s ease;
+}
+
+.final.show {
+  opacity: 1;
+}
+
+/* CLICK TO START */
+.hint {
+  position: absolute;
+  top: 5%;
+  width: 100%;
+  text-align: center;
+  font-size: 14px;
+  opacity: 0.6;
+  z-index: 3;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hint">dokun ✨</div>
+
+<canvas id="bg"></canvas>
+
+<div class="center">
+  <svg id="heart" viewBox="0 0 512 512">
+    <path fill="#ff004c" d="
+      M256 464
+      C256 464 32 304 32 176
+      C32 96 96 48 160 48
+      C208 48 256 96 256 96
+      C256 96 304 48 352 48
+      C416 48 480 96 480 176
+      C480 304 256 464 256 464 Z"/>
+  </svg>
+
+  <div class="text">Berat'ın ❤️ kalbi</div>
+  <div class="text">Sadece senin için atıyor ve daima sana atacak.</div>
+  <div class="text">Seni seviyorum, minik kedim ❤️🐾</div>
+</div>
+
+<div class="final" id="finalText">
+  Varlığın hayatımın en güzel ritmi.
+</div>
+
+<!-- AUDIO -->
+<audio id="music" loop>
+  <source src="cyxares.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* AUDIO CONTROL */
+const music = document.getElementById("music");
+let started = false;
+
+document.body.addEventListener("click", () => {
+  if (!started) {
+    music.volume = 0.6;
+    music.play();
+    started = true;
+    document.querySelector(".hint").style.display = "none";
+  }
+});
+
+/* PARTICLES */
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+const particles = [];
+const count = 180;
+const mouse = { x: null, y: null };
+
+class Particle {
+  constructor() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.r = Math.random() * 2 + 0.5;
+    this.vx = (Math.random() - 0.5) * 0.5;
+    this.vy = (Math.random() - 0.5) * 0.5;
+  }
+
+  draw() {
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(255,0,80,0.8)";
+    ctx.fill();
+  }
+
+  update() {
+    this.x += this.vx;
+    this.y += this.vy;
+
+    if (mouse.x) {
+      const dx = mouse.x - this.x;
+      const dy = mouse.y - this.y;
+      const dist = Math.sqrt(dx*dx + dy*dy);
+      if (dist < 120) {
+        this.x -= dx * 0.015;
+        this.y -= dy * 0.015;
+      }
+    }
+
+    if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+    if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+
+    this.draw();
+  }
+}
+
+for (let i = 0; i < count; i++) particles.push(new Particle());
+
+function animate() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => p.update());
+  requestAnimationFrame(animate);
+}
+animate();
+
+addEventListener("mousemove", e => {
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+});
+
+setTimeout(() => {
+  document.getElementById("finalText").classList.add("show");
+}, 11000);
+
+addEventListener("resize", () => {
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+});
+</script>
+
+</body>
+</html>
